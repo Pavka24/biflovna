@@ -1,7 +1,5 @@
 # Biflovna – instrukce pro Claude
 
-> **ROZPRACOVÁNO (2026-12-04): vydání 1.4.0 není dokončené. Nejdřív přečti `HANDOFF.md`** (co je hotové, co zbývá, bezpečnostní nález u gh). Po vydání tenhle řádek smaž.
-
 Biflovna je offline studijní aplikace (ABCD testy + výpisky „Learning“) pro víc předmětů.
 Rozesílá se na Discordu: `Instalace/PC/Biflovna-Setup.exe` (PC), `Instalace/Android/Biflovna.apk` (Android) a pro iPhone odkaz na `<webUrl>ios/`
 (instalační stránka s profilem `Instalace/iOS/Biflovna.mobileconfig` – Web Clip na webovou verzi hostovanou na GitHub Pages, `scripts/deploy-web.mjs`).

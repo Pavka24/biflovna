@@ -131,6 +131,9 @@ function route() {
 // ===================== CO JE NOVÉHO =====================
 // Při každém vydání přidej nahoru záznam: krátce, lidsky, jen to, co pozná uživatel. Bez záznamu build spadne.
 const CHANGELOG = [
+  { v: "1.4.1", added: [], fixed: [
+    "Na telefonu sedí úvod testu: žádné prázdné místo mezi nastavením a tlačítky, tlačítka záloh jsou zarovnaná na střed"
+  ] },
   { v: "1.4.0", added: [
     "Úvod do počítačových sítí: přednášky 6 až 10 v testech i ve výpiscích",
     "Nová sekce Semináře: návody ke cvičením 6 až 10 s obrázky, které jdou přiblížit",

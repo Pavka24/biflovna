@@ -668,6 +668,8 @@ figure.sf{margin:14px 0 6px}
 .setup{flex:1 1 400px;min-width:0;display:grid;gap:12px}
 .setup .hint{margin:0;max-width:520px}
 @media (min-width:681px){.controls{align-items:flex-end}.setup .sel{display:grid;grid-template-columns:104px 1fr;align-items:center}}
+/* telefon: .controls je sloupec, flex-basis 400px by se počítal jako výška a nafoukl mezery (1.4.1) */
+@media (max-width:680px){.controls .setup{flex:none}}
 /* témata po skupinách */
 #chips.grouped{display:grid;gap:16px}
 .cg-h{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 8px}
@@ -700,6 +702,11 @@ figure.sf{margin:14px 0 6px}
 .statrow{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
 .statrow .btn{padding-left:10px;padding-right:10px}
 .statrow #bReset{margin-left:auto}
+@media (max-width:680px){
+  .statrow{justify-content:center}
+  .statrow .btn{white-space:nowrap}
+  .statrow #bReset{margin-left:0}
+}
 
 /* test: odpočet, odevzdání, vybraná odpověď ve zkoušce */
 .qmeta{margin-left:auto}

@@ -1,0 +1,9 @@
+{
+  "version": "1.4.1",
+  "minApp": "1.1.0",
+  "contentHash": "ae0d40e249282de4",
+  "contentDate": "2026-12-04T14:52:21.226Z",
+  "pc": "https://github.com/pavka24/biflovna/releases/latest/download/Biflovna-Setup.exe",
+  "android": "https://github.com/pavka24/biflovna/releases/latest/download/Biflovna.apk",
+  "linux": "https://github.com/pavka24/biflovna/releases/latest/download/Biflovna.deb"
+}

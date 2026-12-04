@@ -51,19 +51,21 @@ def unique_path(folder, name):
 
 
 def on_message(_manager, result, view):
-    """Zprávy ze stránky: zatím jen uložení PDF s výpisky do složky Stažené."""
+    """Zprávy ze stránky: uložení souboru (PDF s výpisky, záloha statistik) do složky Stažené."""
     try:
         value = result.get_js_value() if hasattr(result, "get_js_value") else result
         msg = json.loads(value.to_string())
-        if msg.get("pdf"):
+        data = msg.get("pdf") or msg.get("file")
+        if data:
             path = unique_path(downloads_dir(), msg.get("name", "Biflovna.pdf"))
             with open(path, "wb") as f:
-                f.write(base64.b64decode(msg["pdf"]))
+                f.write(base64.b64decode(data))
             folder = os.path.basename(os.path.dirname(path)) or "domovské složce"
-            run_js(view, "toast(%s)" % json.dumps(f"PDF je uložené ve složce {folder}"))
+            what = "PDF je uložené" if path.lower().endswith(".pdf") else "Soubor je uložený"
+            run_js(view, "toast(%s)" % json.dumps(f"{what} ve složce {folder}"))
     except Exception as e:  # noqa: BLE001
-        print("biflovna: PDF se nepodařilo uložit:", e, file=sys.stderr)
-        run_js(view, "toast('PDF se nepodařilo uložit')")
+        print("biflovna: soubor se nepodařilo uložit:", e, file=sys.stderr)
+        run_js(view, "toast('Soubor se nepodařilo uložit')")
 
 
 def on_policy(_view, decision, kind):
@@ -100,7 +102,7 @@ class App(Gtk.Application):
         view.connect("decide-policy", on_policy)
         view.connect("context-menu", lambda *_: True)  # bez nabídky pravého tlačítka (Zpět, Obnovit…)
         bg = Gdk.RGBA()
-        bg.parse("#020306")
+        bg.parse("#030304")
         view.set_background_color(bg)
         view.load_uri(GLib.filename_to_uri(INDEX, None))
 

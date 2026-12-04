@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3F1EA">
+<meta name="theme-color" content="#030304">
+<script>/* motiv ještě před prvním vykreslením, ať aplikace nebliká světlou; výchozí je černý */try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("biflovna.theme"))||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="description" content="Biflovna – trénovací testy a stručné výpisky ke zkouškám. Funguje offline.">
 <title>Biflovna</title>
 <!--PWA-->
@@ -40,6 +41,10 @@
   <symbol id="i-clip" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="m12 14 3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
 </svg>
 
@@ -80,40 +85,63 @@
     <div class="label"><span>Témata <small>kliknutím vypneš / zapneš</small></span><button class="btn ghost sm" id="bAllTopics">Zrušit výběr</button></div>
     <div class="chips" id="chips"></div>
     <div class="controls">
-      <div class="sel"><span id="cntLabel">Počet otázek</span>
-        <div class="cnt" id="cnt" role="group" aria-labelledby="cntLabel">
-          <button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button><button data-n="50">50</button><button data-n="9999">Vše</button>
-          <input id="cntIn" type="number" inputmode="numeric" min="1" max="999" placeholder="Vlastní" aria-label="Vlastní počet otázek">
+      <div class="setup">
+        <div class="sel"><span id="cntLabel">Počet otázek</span>
+          <div class="cnt" id="cnt" role="group" aria-labelledby="cntLabel">
+            <button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button><button data-n="50">50</button><button data-n="9999">Vše</button>
+            <input id="cntIn" type="number" inputmode="numeric" min="1" max="999" placeholder="Vlastní" aria-label="Vlastní počet otázek">
+          </div>
         </div>
+        <div class="sel"><span id="modeLabel">Režim</span>
+          <div class="cnt" id="mode" role="group" aria-labelledby="modeLabel">
+            <button data-m="learn">Procvičování</button><button data-m="exam">Zkouška nanečisto</button>
+          </div>
+        </div>
+        <div class="sel hide" id="limRow"><span id="limLabel">Čas</span>
+          <div class="cnt" id="lim" role="group" aria-labelledby="limLabel">
+            <button data-s="0">Bez limitu</button><button data-s="30">30 s</button><button data-s="60">1 min</button><button data-s="90">1,5 min</button>
+          </div>
+        </div>
+        <p class="hint hide" id="modeNote">Správné odpovědi uvidíš až po odevzdání, do té doby jde odpověď změnit. Čas se počítá na jednu otázku.</p>
       </div>
       <div class="row">
-        <button class="btn ghost sm" id="bReset" title="Smaže statistiky tohoto předmětu"><svg class="i"><use href="#i-trash"/></svg>Vymazat statistiky</button>
         <button class="btn outline hide" id="bResume"><svg class="i"><use href="#i-arrow"/></svg>Pokračovat v testu <span class="count" id="nResume"></span></button>
         <button class="btn outline" id="bWrong"><svg class="i"><use href="#i-redo"/></svg>Procvičit chyby <span class="count" id="nWrong">0</span></button>
         <button class="btn primary" id="bStart"><svg class="i"><use href="#i-play"/></svg>Spustit test</button>
       </div>
     </div>
-    <p class="note kbd-note">Témata jsou v testu zastoupená rovnoměrně, přednost mají otázky, které často kazíš nebo jsi je ještě neviděl. Klávesy <span class="kbd">A</span>–<span class="kbd">D</span> nebo <span class="kbd">1</span>–<span class="kbd">4</span> odpověď, <span class="kbd">Enter</span> další otázka, <span class="kbd">←</span> zpět.</p>
+    <div class="hist" id="hist"></div>
+    <div class="statrow">
+      <button class="btn ghost sm" id="bExport" title="Uloží statistiky a historii do souboru, třeba pro nový telefon"><svg class="i"><use href="#i-download"/></svg>Zálohovat statistiky</button>
+      <button class="btn ghost sm" id="bImport" title="Načte statistiky ze souboru se zálohou"><svg class="i"><use href="#i-upload"/></svg>Načíst zálohu</button>
+      <button class="btn ghost sm" id="bReset" title="Smaže statistiky tohoto předmětu"><svg class="i"><use href="#i-trash"/></svg>Vymazat statistiky</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
   </div>
 
   <div id="learnPane" class="hide">
-    <div class="pdf-bar"><button class="btn outline sm" id="bPdf" aria-expanded="false" aria-controls="pdfPanel"><svg class="i"><use href="#i-download"/></svg>Export do PDF</button></div>
+    <div class="pdf-bar"><button class="btn outline sm hide" id="bBackTest"><svg class="i"><use href="#i-back"/></svg><span>Zpět do testu</span></button><button class="btn outline sm" id="bPdf" aria-expanded="false" aria-controls="pdfPanel"><svg class="i"><use href="#i-download"/></svg>Export do PDF</button></div>
     <div class="card pdf-panel hide" id="pdfPanel">
       <p class="label">Co chceš v PDF <small id="pdfCount"></small></p>
       <div class="chips" id="pdfChips"></div>
       <div class="pdf-act"><button class="btn ghost sm" id="pdfAll">Vybrat vše</button><button class="btn primary" id="pdfGo"><svg class="i"><use href="#i-download"/></svg>Stáhnout PDF</button></div>
     </div>
+    <label class="lsearch"><svg class="i"><use href="#i-search"/></svg><input id="lq" type="search" placeholder="Hledat ve výpiscích" aria-label="Hledat ve výpiscích" autocomplete="off" enterkeyhint="search"><span id="lqN"></span></label>
     <nav class="toc" id="toc" aria-label="Témata"></nav>
     <div id="learnBody"></div>
   </div>
+
+  <div id="semPane" class="hide"></div>
 </section>
 
 <!-- TEST -->
 <section id="quiz" class="hide">
   <div class="qtop">
     <span class="tag" id="qTag"></span>
-    <div class="qmeta"><span>Skóre <b id="qScore">0</b></span>
-      <button class="btn outline sm" id="bQuit"><svg class="i"><use href="#i-x"/></svg>Ukončit</button></div>
+    <span class="qtimer hide" id="qTimer" role="timer" aria-label="Zbývající čas"><svg class="i"><use href="#i-timer"/></svg><b></b></span>
+    <div class="qmeta"><span id="qScoreBox">Skóre <b id="qScore">0</b></span>
+      <button class="btn outline sm hide" id="bSubmit"><svg class="i"><use href="#i-check"/></svg>Odevzdat</button>
+      <button class="btn outline sm" id="bQuit" aria-label="Ukončit test"><svg class="i"><use href="#i-x"/></svg><span>Ukončit</span></button></div>
   </div>
   <div class="prog"><div id="qProg"></div></div>
   <div class="dots" id="dots"></div>
@@ -124,12 +152,13 @@
       <div class="opts" id="opts"></div>
       <div class="fb" id="fb" aria-live="polite"></div>
     </div>
-    <div class="foot">
-      <span class="hint kbd-note" id="kHint"></span>
-      <div class="nav">
-        <button class="btn outline" id="bPrev" disabled><svg class="i"><use href="#i-back"/></svg>Zpět</button>
-        <button class="btn primary" id="bNext" disabled>Další<svg class="i"><use href="#i-arrow"/></svg></button>
-      </div>
+  </div>
+  <!-- mimo kartu: na telefonu je to plovoucí lišta dole (uvnitř karty s backdrop-filter by position:fixed nefungovalo) -->
+  <div class="foot">
+    <span class="hint kbd-note" id="kHint"></span>
+    <div class="nav">
+      <button class="btn outline" id="bPrev" disabled><svg class="i"><use href="#i-back"/></svg>Zpět</button>
+      <button class="btn primary" id="bNext" disabled>Další<svg class="i"><use href="#i-arrow"/></svg></button>
     </div>
   </div>
 </section>
@@ -171,11 +200,18 @@
   <div class="row"><button class="btn outline" id="dlgNo">Zrušit</button><button class="btn primary" id="dlgOk"></button></div>
 </dialog>
 
+<dialog class="lb" id="lb" aria-label="Zvětšený obrázek">
+  <button class="icon-btn lb-x" id="lbX" aria-label="Zavřít"><svg class="i"><use href="#i-x"/></svg></button>
+  <div class="lb-scroll" id="lbScroll"><img id="lbImg" alt=""></div>
+  <p class="lb-cap"><span id="lbCap"></span><small id="lbHint">Klepnutím na obrázek přiblížíš</small></p>
+</dialog>
+
 <nav class="dock hide" id="dock" aria-label="Předmět">
   <span class="thumb"></span>
   <a href="#/"><svg class="i"><use href="#i-home"/></svg>Předměty</a>
   <button data-t="test" aria-pressed="true"><svg class="i"><use href="#i-clip"/></svg>Test</button>
   <button data-t="learn" aria-pressed="false"><svg class="i"><use href="#i-book"/></svg>Learning</button>
+  <button data-t="sem" aria-pressed="false" class="hide" id="dSem"><svg class="i"><use href="#i-wrench"/></svg>Semináře</button>
 </nav>
 </div>
 

@@ -20,11 +20,13 @@ import java.net.URL;
 @CapacitorPlugin(name = "Updater")
 public class UpdaterPlugin extends Plugin {
 
-    /** Uloží PDF do cache a otevře systémovou nabídku (uložit do souborů, poslat…). */
+    /** Uloží soubor (PDF, záloha statistik) do cache a otevře systémovou nabídku (uložit do souborů, poslat…). */
     @PluginMethod
     public void sharePdf(PluginCall call) {
         String data = call.getString("data");
         String name = call.getString("name", "Biflovna.pdf").replaceAll("[^A-Za-z0-9._-]", "_");
+        String mime = call.getString("mime", "application/pdf");
+        String title = call.getString("title", "Uložit nebo poslat PDF");
         if (data == null) {
             call.reject("chybí data");
             return;
@@ -39,14 +41,14 @@ public class UpdaterPlugin extends Plugin {
                 }
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", pdf);
                 Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType("application/pdf");
+                i.setType(mime);
                 i.putExtra(Intent.EXTRA_STREAM, uri);
                 i.setClipData(ClipData.newRawUri("", uri));
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                getActivity().runOnUiThread(() -> getActivity().startActivity(Intent.createChooser(i, "Uložit nebo poslat PDF")));
+                getActivity().runOnUiThread(() -> getActivity().startActivity(Intent.createChooser(i, title)));
                 call.resolve();
             } catch (Exception e) {
-                call.reject("PDF se nepodařilo uložit: " + e.getMessage());
+                call.reject("Soubor se nepodařilo uložit: " + e.getMessage());
             }
         }).start();
     }

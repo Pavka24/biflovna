@@ -70,6 +70,21 @@ let html = r("src/index.html")
   .replace("%%JS%%", () => js.replace(/<\/script/gi, "<\\/script"));
 fs.writeFileSync(path.join(OUT, "index.html"), html);
 fs.writeFileSync(path.join(OUT, "subjects.json"), contentJson);
+
+// --- obrázky seminářů: src/seminare/<předmět>/ → dist/www/sem/<předmět>/ (v obsahu jako src="sem/<předmět>/…") ---
+// Jdou do všech balíčků (PC, Android, Linux) i na web, kde je service worker uloží pro offline.
+const semSrc = path.join(ROOT, "src", "seminare"), semFiles = [];
+if (fs.existsSync(semSrc)) for (const d of fs.readdirSync(semSrc)) {
+  if (!fs.statSync(path.join(semSrc, d)).isDirectory()) continue;
+  fs.mkdirSync(path.join(OUT, "sem", d), { recursive: true });
+  for (const f of fs.readdirSync(path.join(semSrc, d)).filter(f => /\.(webp|png|jpe?g|svg)$/i.test(f))) {
+    fs.copyFileSync(path.join(semSrc, d, f), path.join(OUT, "sem", d, f));
+    semFiles.push(`sem/${d}/${f}`);
+  }
+}
+const used = new Set([...contentJson.matchAll(/src=\\"(sem\/[^"\\]+)\\"/g)].map(m => m[1]));
+const missing = [...used].filter(f => !semFiles.includes(f));
+if (missing.length) throw new Error("V obsahu jsou obrázky, které nejsou v src/seminare: " + missing.join(", "));
 fs.writeFileSync(path.join(OUT, "version.json"), JSON.stringify({
   version: pkg.version, minApp: pkg.contentMinApp || "1.1.0", contentHash: hash, contentDate: date,
   pc: relBase + "Biflovna-Setup.exe", android: relBase + "Biflovna.apk", linux: relBase + "Biflovna.deb",
@@ -83,7 +98,7 @@ fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Biflovna", short_name: "Biflovna", lang: "cs",
   description: "Trénovací testy a stručné výpisky ke zkouškám. Funguje offline.",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
-  background_color: "#151B2A", theme_color: "#151B2A",
+  background_color: "#030304", theme_color: "#030304",
   icons: [
     { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
     { src: "icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
@@ -91,7 +106,7 @@ fs.writeFileSync(path.join(OUT, "manifest.webmanifest"), JSON.stringify({
   ],
 }, null, 2));
 fs.writeFileSync(path.join(OUT, "sw.js"), `const C="biflovna-${pkg.version}";
-const F=${JSON.stringify(["./", "index.html", "manifest.webmanifest", ...fs.readdirSync(path.join(OUT, "icons")).map(f => "icons/" + f)])};
+const F=${JSON.stringify(["./", "index.html", "manifest.webmanifest", ...fs.readdirSync(path.join(OUT, "icons")).map(f => "icons/" + f), ...semFiles])};
 // instalace bere soubory přímo ze sítě (GitHub Pages mají 10min HTTP cache, jinak by se pod novým názvem uložila stará stránka)
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -102,4 +117,5 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;
 `);
 
 const kb = Math.round(Buffer.byteLength(html) / 1024);
-console.log(`Biflovna ${pkg.version}: ${subjects.length} předmět(ů) → dist/www/index.html (${kb} KB)`);
+const semKb = Math.round(semFiles.reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0) / 1024);
+console.log(`Biflovna ${pkg.version}: ${subjects.length} předmět(ů) → dist/www/index.html (${kb} KB)` + (semFiles.length ? `, ${semFiles.length} obrázků seminářů (${semKb} KB)` : ""));

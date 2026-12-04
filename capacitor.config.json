@@ -3,7 +3,7 @@
   "appName": "Biflovna",
   "webDir": "dist/www",
   "android": {
-    "backgroundColor": "#F3F1EA",
+    "backgroundColor": "#030304",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
   }

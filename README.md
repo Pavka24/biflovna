@@ -1,6 +1,7 @@
 # Biflovna
 
-Offline aplikace na učení: ABCD testy po 20 náhodných otázkách, okamžitá zpětná vazba, statistiky a stručné výpisky (Learning).
+Offline aplikace na učení: ABCD testy (procvičování s okamžitou zpětnou vazbou nebo zkouška nanečisto s časem), statistiky a historie testů,
+stručné výpisky s hledáním (Learning) a u předmětů se cvičeními návody k seminářům s obrázky.
 
 ## Odkazy ke sdílení (vždy nejnovější verze)
 - Windows: https://github.com/pavka24/biflovna/releases/latest/download/Biflovna-Setup.exe
@@ -25,6 +26,8 @@ Na počítačích se zapnutým *Smart App Control* se nepodepsaný instalátor n
 Pošli Claudovi prezentace (pptx/ppsx/pdf) a napiš „přidej předmět do Biflovny“. Postup je popsaný v `CLAUDE.md`.
 
 ## Sestavení
+Nástroje (JDK, Android SDK, Inno Setup, gh, uv) jsou ve složce `_nastroje/` v projektu: `node scripts/setup-tools.mjs`.
+Vydávat jde jen pod účtem **Pavka24** (majitel repozitáře): `node scripts/gh-login.mjs` vypíše kód pro github.com/login/device.
 ```
 node scripts/release.mjs          # obojí → Instalace/
 node scripts/release.mjs --pc     # jen Windows
@@ -39,4 +42,5 @@ Pro iPhone posílej spíš **odkaz** – profil z přílohy Discordu jde nainsta
 
 ## Důležité
 - **Zálohuj složku `signing/`** (klíč + heslo k APK). Bez ní nepůjde vydat aktualizaci, kterou si telefony nainstalují přes starou verzi.
-- Statistiky se ukládají v zařízení (PC: `%APPDATA%\Biflovna`), aktualizace je nesmaže.
+- Statistiky se ukládají v zařízení (PC: `%APPDATA%\Biflovna`), aktualizace je nesmaže. Přenos na jiné zařízení: Test → Zálohovat statistiky / Načíst zálohu.
+- `_nastroje/` (obsahuje i přihlášení ke GitHubu) a `_pomocne/` nikdy nenahrávat do gitu, repozitář je veřejný.

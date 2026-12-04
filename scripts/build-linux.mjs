@@ -18,6 +18,9 @@ const files = new Map();
 const add = (p, data, mode = 0o644) => files.set(p, { data: Buffer.isBuffer(data) ? data : lf(data), mode });
 add("opt/biflovna/biflovna.py", lf(fs.readFileSync(path.join(ROOT, "linux", "biflovna.py"), "utf8")), 0o755);
 add("opt/biflovna/www/index.html", fs.readFileSync(path.join(WWW, "index.html")));
+const SEM = path.join(WWW, "sem");                                          // obrázky seminářů (build-web je zkopíroval ze src/seminare)
+if (fs.existsSync(SEM)) for (const d of fs.readdirSync(SEM)) for (const f of fs.readdirSync(path.join(SEM, d)))
+  add(`opt/biflovna/www/sem/${d}/${f}`, fs.readFileSync(path.join(SEM, d, f)));
 add("usr/bin/biflovna", `#!/bin/sh\nexec /usr/bin/python3 /opt/biflovna/biflovna.py "$@"\n`, 0o755);
 add("usr/share/applications/biflovna.desktop", `[Desktop Entry]
 Type=Application

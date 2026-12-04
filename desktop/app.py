@@ -89,6 +89,22 @@ class Api:
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "error": str(e)}
 
+    def save_file(self, data: str, name: str):
+        """Obecné uložení souboru (záloha statistik .json, PDF): zeptá se kam a uloží."""
+        try:
+            name = os.path.basename(str(name)) or "Biflovna"
+            ext = os.path.splitext(name)[1].lower()
+            types = {".json": "Záloha Biflovny (*.json)", ".pdf": "PDF (*.pdf)"}.get(ext, "Všechny soubory (*.*)")
+            kind = webview.FileDialog.SAVE if hasattr(webview, "FileDialog") else webview.SAVE_DIALOG
+            res = webview.windows[0].create_file_dialog(kind, save_filename=name, file_types=(types,))
+            if not res:
+                return {"ok": False, "cancel": True}
+            with open(res if isinstance(res, str) else res[0], "wb") as f:
+                f.write(base64.b64decode(data))
+            return {"ok": True}
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "error": str(e)}
+
     # zpětná kompatibilita s verzí 1.1.0 (stáhnout + hned nainstalovat)
     def update(self, url: str):
         r = self.prepare(url)
@@ -106,7 +122,7 @@ if __name__ == "__main__":
         width=1120,
         height=880,
         min_size=(380, 560),
-        background_color="#F3F1EA",
+        background_color="#030304",   # černý start (stejný jako výchozí vzhled), bez světlého bliknutí
         text_select=True,
     )
     # stažená aktualizace se po zavření okna nainstaluje sama (bez znovuspuštění)

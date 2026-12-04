@@ -23,3 +23,9 @@ android/app/src/main/assets/capacitor.plugins.json
 android/capacitor-cordova-android-plugins/build/
 .idea/
 *.iml
+
+# nástroje, pracovní podklady a cache pluginů – jen na tomhle počítači (nástroje obsahují i přihlášení ke GitHubu)
+_nastroje/
+_pomocne/
+.impeccable/
+HANDOFF.md

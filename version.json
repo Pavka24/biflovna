@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "minApp": "2.0.0",
+  "contentHash": "c5eb419acfa0b564",
+  "contentDate": "2026-12-26T19:40:11.688Z",
+  "pc": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna-Setup.exe",
+  "android": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna.apk",
+  "linux": "https://github.com/fakegetr0/biflovna/releases/latest/download/Biflovna.deb",
+  "pcSha256": "cc31b2f8b3f6198e05fb3690ace5997295b0aa27d136cf8defd929cdefcdd680",
+  "androidSha256": "50630640dd8e3242051ed66f8fb2dd7bd99f4685db58f8ced46644b4c0e6dc8e",
+  "linuxSha256": "e73baaa9bebb35cd118e22c74bd2efb5ebc348ae65e18fe3c13f254ab36113d7"
+}
